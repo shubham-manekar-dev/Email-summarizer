@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Smart Email Shortener</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: #020617; /* slate-950 */
+        color: #e5e7eb; /* slate-200 */
+      }
+      .page {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      h1 {
+        font-size: 24px;
+        margin-bottom: 4px;
+      }
+      .subtitle {
+        font-size: 13px;
+        color: #9ca3af;
+      }
+      .layout {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-top: 16px;
+      }
+      @media (min-width: 900px) {
+        .layout {
+          flex-direction: row;
+        }
+      }
+      .card {
+        background: #020617;
+        border-radius: 12px;
+        border: 1px solid #1f2933;
+        padding: 12px 14px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+        flex: 1;
+        min-height: 200px;
+      }
+      label {
+        font-size: 13px;
+        font-weight: 500;
+        display: block;
+        margin-bottom: 4px;
+      }
+      input[type="text"],
+      textarea,
+      select {
+        width: 100%;
+        border-radius: 8px;
+        border: 1px solid #374151;
+        background: #020617;
+        color: #e5e7eb;
+        font-size: 13px;
+        padding: 8px 10px;
+        outline: none;
+      }
+      input[type="text"]:focus,
+      textarea:focus,
+      select:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 1px #6366f1;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 200px;
+      }
+      .small {
+        font-size: 11px;
+        color: #9ca3af;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .tone-group {
+        display: flex;
+        gap: 8px;
+        font-size: 12px;
+      }
+      .tone-group label {
+        font-weight: 400;
+      }
+      button {
+        border-radius: 8px;
+        border: none;
+        padding: 8px 14px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: #4f46e5;
+        color: white;
+      }
+      .btn-primary:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .btn-secondary {
+        background: transparent;
+        border: 1px solid #374151;
+        color: #e5e7eb;
+      }
+      .error {
+        margin-top: 8px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        background: rgba(248, 113, 113, 0.12);
+        border: 1px solid rgba(248, 113, 113, 0.7);
+        color: #fecaca;
+      }
+      .summary-box {
+        font-size: 14px;
+        line-height: 1.5;
+        margin-top: 4px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: #020617;
+        border: 1px solid #1f2937;
+      }
+      .meta {
+        margin-top: 8px;
+        font-size: 11px;
+        color: #9ca3af;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      footer {
+        margin-top: 18px;
+        font-size: 11px;
+        color: #6b7280;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <h1>Smart Email Shortener</h1>
+      <div class="subtitle">
+        Paste a long email and get a concise 2–3 line summary (Gemini-powered).
+      </div>
+
+      <div class="layout">
+        <!-- LEFT: INPUT FORM -->
+        <section class="card">
+          <form id="email-form">
+            <div style="margin-bottom: 8px">
+              <label for="subject">Subject (optional)</label>
+              <input
+                type="text"
+                id="subject"
+                placeholder="Project Alpha – Weekly Status Update"
+              />
+            </div>
+
+            <div style="margin-bottom: 8px">
+              <label for="body"
+                >Email body <span style="color: #f97373">*</span></label
+              >
+              <textarea
+                id="body"
+                placeholder="Paste your email content here..."
+              ></textarea>
+              <div class="small">
+                Minimum 20 characters. Greetings/signatures are okay; the model
+                will focus on purpose, decisions and actions.
+              </div>
+            </div>
+
+            <div class="controls">
+              <div>
+                <label for="maxLines">Max summary lines</label>
+                <select id="maxLines">
+                  <option value="1">1 line</option>
+                  <option value="2">2 lines</option>
+                  <option value="3" selected>3 lines</option>
+                  <option value="4">4 lines</option>
+                  <option value="5">5 lines</option>
+                </select>
+              </div>
+
+              <div>
+                <label>Tone</label>
+                <div class="tone-group">
+                  <label
+                    ><input
+                      type="radio"
+                      name="tone"
+                      value="neutral"
+                      checked
+                    />
+                    neutral</label
+                  >
+                  <label
+                    ><input type="radio" name="tone" value="formal" /> formal</label
+                  >
+                  <label
+                    ><input type="radio" name="tone" value="casual" /> casual</label
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div id="error" class="error" style="display: none"></div>
+
+            <div style="margin-top: 10px; display: flex; gap: 8px">
+              <button type="submit" class="btn-primary" id="submit-btn">
+                Summarize Email
+              </button>
+              <button type="button" class="btn-secondary" id="clear-btn">
+                Clear
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- RIGHT: SUMMARY -->
+        <section class="card">
+          <h3 style="margin-top: 0; margin-bottom: 8px; font-size: 16px">
+            Summary
+          </h3>
+          <div id="summary-placeholder" class="small">
+            Run your first summary to see results here. The service focuses on
+            the email’s purpose, key decisions, and next steps.
+          </div>
+          <div id="summary" class="summary-box" style="display: none"></div>
+          <div id="meta" class="meta" style="display: none"></div>
+        </section>
+      </div>
+
+      <footer>
+        <span>Backend: FastAPI + Gemini</span>
+        <span>Frontend: static HTML + JavaScript (fetch)</span>
+      </footer>
+    </div>
+
+    <script>
+      const API_BASE_URL = "http://localhost:8000"; // change if backend URL differs
+
+      const form = document.getElementById("email-form");
+      const subjectInput = document.getElementById("subject");
+      const bodyInput = document.getElementById("body");
+      const maxLinesSelect = document.getElementById("maxLines");
+      const errorBox = document.getElementById("error");
+      const summaryBox = document.getElementById("summary");
+      const summaryPlaceholder = document.getElementById("summary-placeholder");
+      const metaBox = document.getElementById("meta");
+      const submitBtn = document.getElementById("submit-btn");
+      const clearBtn = document.getElementById("clear-btn");
+
+      function getSelectedTone() {
+        const radios = document.querySelectorAll('input[name="tone"]');
+        for (const r of radios) {
+          if (r.checked) return r.value;
+        }
+        return "neutral";
+      }
+
+      function setLoading(isLoading) {
+        submitBtn.disabled = isLoading;
+        submitBtn.textContent = isLoading ? "Summarizing..." : "Summarize Email";
+      }
+
+      function showError(msg) {
+        errorBox.style.display = "block";
+        errorBox.textContent = msg;
+      }
+
+      function clearError() {
+        errorBox.style.display = "none";
+        errorBox.textContent = "";
+      }
+
+      function showSummary(summary, meta) {
+        summaryPlaceholder.style.display = "none";
+        summaryBox.style.display = "block";
+        summaryBox.textContent = summary;
+
+        metaBox.style.display = "flex";
+        const items = [];
+        if (meta.provider) items.push("Provider: " + meta.provider);
+        if (meta.model) items.push("Model: " + meta.model);
+        if (meta.latency_ms != null)
+          items.push("Latency: " + meta.latency_ms + " ms");
+
+        metaBox.textContent = items.join("   •   ");
+      }
+
+      function clearSummary() {
+        summaryPlaceholder.style.display = "block";
+        summaryBox.style.display = "none";
+        summaryBox.textContent = "";
+        metaBox.style.display = "none";
+        metaBox.textContent = "";
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearError();
+        clearSummary();
+
+        const body = bodyInput.value.trim();
+        if (body.length < 20) {
+          showError("Email body must be at least 20 characters.");
+          return;
+        }
+
+        const payload = {
+          subject: subjectInput.value.trim() || null,
+          body: bodyInput.value,
+          max_lines: parseInt(maxLinesSelect.value, 10),
+          tone: getSelectedTone(),
+          provider: "AUTO", // backend will decide, currently Gemini
+        };
+
+        try {
+          setLoading(true);
+          const res = await fetch(API_BASE_URL + "/v1/summarize-email", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          if (!res.ok) {
+            const text = await res.text();
+            throw new Error(
+              "API error " + res.status + ": " + (text || res.statusText),
+            );
+          }
+
+          const data = await res.json();
+          showSummary(data.summary, data);
+        } catch (err) {
+          console.error(err);
+          showError(err.message || "Failed to summarize email.");
+        } finally {
+          setLoading(false);
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        subjectInput.value = "";
+        bodyInput.value = "";
+        maxLinesSelect.value = "3";
+        document.querySelector('input[name="tone"][value="neutral"]').checked =
+          true;
+        clearError();
+        clearSummary();
+      });
+    </script>
+  </body>
+</html>
